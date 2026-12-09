@@ -5,12 +5,20 @@
   "version": "1.0.0",
   "publisher": "loglens-dev",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Abhik2005/LogLens.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Abhik2005/LogLens/issues"
+  },
+  "homepage": "https://github.com/Abhik2005/LogLens#readme",
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#0B2E1F",
     "theme": "dark"
   },
-  "qna": false,
+  "qna": true,
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -42,7 +50,7 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node test-scanner.js",
-    "package": "node scripts/package-readme.js && npx --yes @vscode/vsce package --allow-missing-repository --readme-path README.vsix.md"
+    "package": "npx --yes @vscode/vsce package"
   },
   "contributes": {
     "viewsContainers": {

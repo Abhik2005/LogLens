@@ -4,7 +4,6 @@ scripts/**
 examples/**
 test-scanner.js
 .gitignore
-README.md
 README.vsix.md
 tsconfig.json
 node_modules/@types/**
