@@ -1,0 +1,485 @@
+{
+  "name": "loglens",
+  "displayName": "LogLens",
+  "description": "Find every console.log, flag sensitive data, and convert logs to your logger — with selective cleanup, reports, and pre-commit guardrails.",
+  "version": "1.0.0",
+  "publisher": "loglens-dev",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0B2E1F",
+    "theme": "dark"
+  },
+  "qna": false,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers"
+  ],
+  "keywords": [
+    "console.log",
+    "logging",
+    "cleanup",
+    "debug",
+    "javascript",
+    "typescript",
+    "sensitive-data",
+    "logger",
+    "eslint",
+    "pre-commit",
+    "code-cleanup"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:logLens.logsView",
+    "onWalkthrough:logLens.welcome"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node test-scanner.js",
+    "package": "node scripts/package-readme.js && npx --yes @vscode/vsce package --allow-missing-repository --readme-path README.vsix.md"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "logLens",
+          "title": "LogLens",
+          "icon": "media/loglens.svg"
+        }
+      ]
+    },
+    "views": {
+      "logLens": [
+        {
+          "id": "logLens.logsView",
+          "name": "Console Logs"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "logLens.refresh",
+        "title": "LogLens: Refresh Logs",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "logLens.showLogs",
+        "title": "LogLens: Show Logs",
+        "icon": "$(search)"
+      },
+      {
+        "command": "logLens.deleteAll",
+        "title": "LogLens: Delete All Console Logs in Workspace",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "logLens.deleteInFile",
+        "title": "LogLens: Delete Console Logs in File",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "logLens.deleteAtCursor",
+        "title": "LogLens: Delete Log at Cursor",
+        "icon": "$(close)"
+      },
+      {
+        "command": "logLens.toggleInFile",
+        "title": "LogLens: Toggle (Comment/Uncomment) Logs in File",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "logLens.openLog",
+        "title": "LogLens: Open Log",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "logLens.selectiveDelete",
+        "title": "LogLens: Delete Selected Logs…",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "logLens.deleteInSelection",
+        "title": "LogLens: Delete Logs in Selection",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "logLens.deleteGroup",
+        "title": "LogLens: Delete Logs in Group",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "logLens.commentLogAt",
+        "title": "LogLens: Comment Log at Cursor",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "logLens.ignoreLogAt",
+        "title": "LogLens: Ignore Log at Cursor",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "logLens.copyLogSnippet",
+        "title": "LogLens: Copy Log Snippet",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "logLens.filterLogs",
+        "title": "LogLens: Filter Logs…",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "logLens.clearFilter",
+        "title": "LogLens: Clear Filter",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "logLens.setGroupBy",
+        "title": "LogLens: Group Logs By…",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "logLens.toggleDiagnostics",
+        "title": "LogLens: Toggle Problems Diagnostics…",
+        "icon": "$(warning)"
+      },
+      {
+        "command": "logLens.convertLogAt",
+        "title": "LogLens: Convert Log to Logger at Cursor",
+        "icon": "$(replace-all)"
+      },
+      {
+        "command": "logLens.convertInFile",
+        "title": "LogLens: Convert Logs in File to Logger",
+        "icon": "$(replace-all)"
+      },
+      {
+        "command": "logLens.convertAllLogs",
+        "title": "LogLens: Convert All Logs to Logger…",
+        "icon": "$(replace-all)"
+      },
+      {
+        "command": "logLens.exportReport",
+        "title": "LogLens: Export Log Report…",
+        "icon": "$(export)"
+      },
+      {
+        "command": "logLens.generateEslintConfig",
+        "title": "LogLens: Generate ESLint Config Snippet…",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "logLens.generatePreCommitHook",
+        "title": "LogLens: Generate Pre-commit Hook…",
+        "icon": "$(git-commit)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "logLens.filterLogs",
+          "when": "view == logLens.logsView",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.clearFilter",
+          "when": "view == logLens.logsView && logLens.filterActive",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.setGroupBy",
+          "when": "view == logLens.logsView",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.selectiveDelete",
+          "when": "view == logLens.logsView",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.deleteAll",
+          "when": "view == logLens.logsView",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.exportReport",
+          "when": "view == logLens.logsView",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.refresh",
+          "when": "view == logLens.logsView",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "logLens.deleteInFile",
+          "when": "view == logLens.logsView && viewItem == logLensFile",
+          "group": "inline"
+        },
+        {
+          "command": "logLens.deleteAtCursor",
+          "when": "view == logLens.logsView && viewItem == logLensEntry",
+          "group": "inline"
+        },
+        {
+          "command": "logLens.commentLogAt",
+          "when": "view == logLens.logsView && viewItem == logLensEntry",
+          "group": "inline"
+        },
+        {
+          "command": "logLens.deleteGroup",
+          "when": "view == logLens.logsView && viewItem == logLensGroup",
+          "group": "inline"
+        },
+        {
+          "command": "logLens.convertLogAt",
+          "when": "view == logLens.logsView && viewItem == logLensEntry",
+          "group": "inline"
+        },
+        {
+          "command": "logLens.convertInFile",
+          "when": "view == logLens.logsView && viewItem == logLensFile",
+          "group": "inline"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "logLens.toggleInFile",
+          "when": "editorTextFocus",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.convertInFile",
+          "when": "editorTextFocus",
+          "group": "navigation"
+        },
+        {
+          "command": "logLens.deleteInFile",
+          "when": "editorTextFocus",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "LogLens",
+      "properties": {
+        "logLens.methods": {
+          "type": "array",
+          "default": ["log", "debug", "info", "dir", "table", "trace"],
+          "items": {
+            "type": "string",
+            "enum": ["log", "debug", "info", "warn", "error", "trace", "dir", "table", "group", "groupCollapsed", "groupEnd", "time", "timeEnd", "count", "assert"]
+          },
+          "description": "console.* methods LogLens looks for. console.warn/error are excluded by default so real error logging survives a cleanup."
+        },
+        "logLens.includeDebugger": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also treat standalone `debugger;` statements as logs."
+        },
+        "logLens.decorations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight console calls in the editor (red = error, yellow = warn, grey = other)."
+        },
+        "logLens.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a CodeLens above the first log in a file with delete/comment actions."
+        },
+        "logLens.codeLensPerLog": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also show delete/comment/ignore CodeLens actions on every individual log line (can be noisy in log-heavy files)."
+        },
+        "logLens.hoverActions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show delete/comment/ignore/copy actions in the hover tooltip when you hover a log call."
+        },
+        "logLens.exclude": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Glob patterns for files LogLens should skip, e.g. [\"**/legacy/**\", \"**/*.generated.ts\"]. Patterns from search.exclude and files.exclude are honored too."
+        },
+        "logLens.ignoreTestFiles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Skip test/spec files and files inside __tests__/test/tests/spec/specs folders."
+        },
+        "logLens.treeGroupBy": {
+          "type": "string",
+          "enum": ["file", "method", "severity", "sensitive"],
+          "default": "file",
+          "description": "How the Console Logs panel groups entries: by file, by console method, by severity, or sensitive-first."
+        },
+        "logLens.sensitiveDetection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Flag log calls that may print sensitive data (passwords, tokens, API keys, cookies, auth headers, …) in the panel, editor, status bar, and diagnostics."
+        },
+        "logLens.sensitivePatterns": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra sensitive-detection patterns (case-insensitive regex sources, or literal substrings if invalid). The pattern text becomes the label shown in the UI."
+        },
+        "logLens.loggerName": {
+          "type": "string",
+          "default": "logger",
+          "description": "Logger expression used by 'Convert to logger' commands, e.g. logger or loggers.app."
+        },
+        "logLens.loggerImport": {
+          "type": "string",
+          "default": "",
+          "description": "Full import/require statement inserted when a converted file does not use the logger yet, e.g. \"import logger from './logger';\". Takes precedence over loggerImportPath."
+        },
+        "logLens.loggerImportPath": {
+          "type": "string",
+          "default": "",
+          "description": "Module specifier for generating an import (import { logger } from '...'). Leave empty to be prompted during conversion."
+        },
+        "logLens.loggerLevelMap": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+          },
+          "description": "Override console-method → logger-level mapping for conversions, e.g. { \"log\": \"info\" }. Defaults: log/debug/dir/table → debug, info → info, warn → warn, error/assert → error, trace → trace."
+        },
+        "logLens.diagnostics": {
+          "type": "string",
+          "enum": ["off", "hint", "information", "warning", "error"],
+          "default": "off",
+          "description": "Publish log calls as diagnostics in the Problems panel (errors are nudged one level more severe). Off by default; use the 'LogLens: Toggle Problems Diagnostics…' command to change it."
+        },
+        "logLens.parser": {
+          "type": "string",
+          "enum": ["ast", "text"],
+          "default": "ast",
+          "description": "How log calls are found: 'ast' uses the TypeScript compiler API (handles console?.log, console['log'], window.console, and aliases like const { log } = console); 'text' uses the legacy string-aware scanner."
+        },
+        "logLens.maxFiles": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 0,
+          "description": "Maximum number of files scanned in the workspace. 0 means no limit. Raise this for very large monorepos if scans come back truncated."
+        },
+        "logLens.scanConcurrency": {
+          "type": "number",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 32,
+          "description": "How many files are read/parsed in parallel during a workspace scan."
+        },
+        "logLens.watchExternal": {
+          "type": "boolean",
+          "default": true,
+          "description": "Watch supported files for changes made outside VS Code (git checkouts, code generators, other tools) and update the panel incrementally. Changes inside the editor are always tracked."
+        }
+      }
+    },
+    "walkthroughs": [
+      {
+        "id": "logLens.welcome",
+        "title": "Get started with LogLens",
+        "description": "Find, flag, clean up, and convert console logs without leaving VS Code.",
+        "steps": [
+          {
+            "id": "logLens.welcome.open",
+            "title": "Open the Console Logs panel",
+            "description": "Every console.* call in your workspace, grouped by file. Click any entry to jump straight to the line.",
+            "command": "logLens.showLogs"
+          },
+          {
+            "id": "logLens.welcome.refresh",
+            "title": "Scan or refresh",
+            "description": "LogLens scans on startup, tracks edits live, and watches for external changes. Refresh any time with progress and cancellation.",
+            "command": "logLens.refresh"
+          },
+          {
+            "id": "logLens.welcome.sensitive",
+            "title": "Triage sensitive logs first",
+            "description": "Calls that may print passwords, tokens, or API keys are flagged with a lock. Group by sensitivity to review them before anything ships.",
+            "command": "logLens.setGroupBy"
+          },
+          {
+            "id": "logLens.welcome.clean",
+            "title": "Clean up selectively",
+            "description": "Delete by method, file, folder, selection, or Git-changed files — always with a preview, always undoable.",
+            "command": "logLens.selectiveDelete"
+          },
+          {
+            "id": "logLens.welcome.convert",
+            "title": "Convert to your logger",
+            "description": "Rewrite console calls to your logger (per call, per file, or workspace-wide) with automatic import management.",
+            "command": "logLens.convertInFile"
+          },
+          {
+            "id": "logLens.welcome.report",
+            "title": "Export a report",
+            "description": "Share a JSON, Markdown, or CSV report of every log in the workspace with your team.",
+            "command": "logLens.exportReport"
+          },
+          {
+            "id": "logLens.welcome.guardrails",
+            "title": "Add guardrails",
+            "description": "Generate an ESLint no-console snippet or a Husky pre-commit hook so new logs never reach main.",
+            "command": "logLens.generatePreCommitHook"
+          }
+        ]
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "logLens.showLogs",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l"
+      },
+      {
+        "command": "logLens.deleteAtCursor",
+        "key": "ctrl+alt+backspace",
+        "mac": "cmd+alt+backspace",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "logLens.toggleInFile",
+        "key": "ctrl+alt+shift+t",
+        "mac": "cmd+alt+shift+t",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "logLens.convertLogAt",
+        "key": "ctrl+alt+shift+m",
+        "mac": "cmd+alt+shift+m",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "logLens.filterLogs",
+        "key": "ctrl+alt+shift+f",
+        "mac": "cmd+alt+shift+f",
+        "when": "editorTextFocus"
+      }
+    ]
+  },
+  "dependencies": {
+    "typescript": "^5.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0"
+  }
+}

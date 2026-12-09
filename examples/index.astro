@@ -1,0 +1,14 @@
+---
+// Astro demo for LogLens: frontmatter and <script> blocks are scanned.
+console.log('astro frontmatter log');
+const title: string = 'LogLens';
+---
+
+<html lang="en">
+  <body>
+    <h1>{title}</h1>
+    <script>
+      console.log('astro client log');
+    </script>
+  </body>
+</html>
